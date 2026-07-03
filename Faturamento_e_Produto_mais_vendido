@@ -1,0 +1,15 @@
+#Calculando Faturamento 
+SELECT SUM(valor_total) as Faturamento_total
+FROM pedidos;
+#Quantidade de clientes
+SELECT COUNT(id_cliente) as Qtd_cliente
+FROM clientes;
+#Produtos Mais Vendidos
+SELECT
+    p.nome_produto,
+    SUM(ip.quantidade) AS total_vendido
+FROM itens_pedido ip
+JOIN produtos p
+    ON ip.id_produto = p.id_produto
+GROUP BY p.nome_produto
+ORDER BY total_vendido DESC;
