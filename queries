@@ -1,0 +1,116 @@
+#Calculando Faturamento 
+SELECT SUM(valor_total) as Faturamento_total
+FROM pedidos;
+
+#Quantidade de clientes
+SELECT COUNT(id_cliente) as Qtd_cliente
+FROM clientes;
+
+#Produtos Mais Vendidos
+SELECT
+    p.nome_produto,
+    SUM(ip.quantidade) AS total_vendido
+FROM itens_pedido ip
+JOIN produtos p
+    ON ip.id_produto = p.id_produto
+GROUP BY p.nome_produto
+ORDER BY total_vendido DESC;
+
+#Faturamento por Mês
+SELECT
+    DATE_FORMAT(data_pedido, '%Y-%m') AS mes,
+    SUM(valor_total) AS faturamento
+FROM pedidos
+GROUP BY DATE_FORMAT(data_pedido, '%Y-%m')
+ORDER BY mes;
+
+#Ticket Médio por Cliente
+SELECT
+    c.nome,
+    AVG(p.valor_total) AS ticket_medio
+FROM clientes c
+JOIN pedidos p
+    ON c.id_cliente = p.id_cliente
+GROUP BY c.nome
+ORDER BY ticket_medio DESC;
+
+#Top 10 Clientes
+SELECT
+    c.nome,
+    SUM(p.valor_total) AS total_gasto
+FROM clientes c
+JOIN pedidos p
+    ON c.id_cliente = p.id_cliente
+GROUP BY c.nome
+ORDER BY total_gasto DESC
+LIMIT 10;
+
+#Ranking Dos Clientes
+SELECT
+    c.nome,
+    SUM(p.valor_total) AS total_gasto,
+    RANK() OVER(
+        ORDER BY SUM(p.valor_total) DESC
+    ) AS ranking
+FROM clientes c
+JOIN pedidos p
+    ON c.id_cliente = p.id_cliente
+GROUP BY c.nome;
+
+# Vendas Acumuladas
+SELECT
+    data_pedido,
+    SUM(valor_total) AS venda_dia,
+    SUM(SUM(valor_total))
+    OVER(
+        ORDER BY data_pedido
+    ) AS acumulado
+FROM pedidos
+GROUP BY data_pedido;
+
+# Crescimento Mensal
+WITH vendas_mes AS (
+    SELECT
+        date_format(data_pedido,'%m') AS mes,
+        SUM(valor_total) AS faturamento
+    FROM pedidos
+    GROUP BY mes
+)
+
+SELECT
+    mes,
+    faturamento,
+    LAG(faturamento) OVER(
+        ORDER BY mes
+    ) AS mes_anterior,
+    ROUND(
+        (
+            faturamento -
+            LAG(faturamento) OVER(ORDER BY mes)
+        )
+        /
+        LAG(faturamento) OVER(ORDER BY mes)
+        * 100, 2
+    ) AS crescimento_pct
+FROM vendas_mes;
+
+# Percentual de faturamento por cliente
+SELECT c.nome,
+SUM(p.valor_total) as total_gasto,
+COUNT(p.id_pedido) AS qtd_pedidos,
+AVG(p.valor_total) AS ticket_medio,
+RANK()OVER(
+	ORDER BY sum(p.valor_total) DESC
+    ) AS Ranking,
+    ROUND(
+	SUM(p.valor_total) * 100 /           #Calcula o total de cada cliente * 100
+    SUM(SUM(p.valor_total)) OVER(),  # soma todos os totais dos clientes.
+    2
+    )AS Percentual
+FROM clientes c
+Inner JOIN pedidos p ON c.id_cliente = p.id_cliente
+group by c.nome;
+
+
+	
+
