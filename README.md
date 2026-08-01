@@ -5,18 +5,24 @@ Este projeto foi desenvolvido com o objetivo de praticar SQL em um cenário pró
 
 O banco de dados simula um e-commerce contendo informações sobre clientes, produtos, pedidos e itens de pedidos. A partir dessas informações, foram desenvolvidas consultas para responder perguntas de negócio utilizando agregações, JOINs, CTEs e Window Functions
 
-🎯 Objetivos
+---
+
+## 🎯 Objetivos
 Praticar consultas SQL em um banco relacional.
 Desenvolver análises de negócio.
 Aprender e consolidar o uso de Window Functions.
 Criar uma base pronta para integração com Power BI.
 
-🛠️ Tecnologias utilizadas
+---
+
+## 🛠️ Tecnologias utilizadas
 MySQL 8+
 SQL
 GitHub
 
-📈 Análises desenvolvidas
+---
+
+## 📈 Análises desenvolvidas
 Parte 1
 Faturamento total
 Quantidade de clientes
